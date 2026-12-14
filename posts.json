@@ -1,0 +1,276 @@
+[
+  {
+    "id": "p1",
+    "slug": "chatbot-vs-agent",
+    "section": "Explainer",
+    "date": "2026-12-13",
+    "author": "Mateo Anzola",
+    "headline": "AI learned to do, not just talk: what an AI agent actually is",
+    "dek": "This month's biggest launches were not smarter chatbots. They were agents that finish tasks and then ask a person to approve them.",
+    "plain": "A chatbot answers your question. An AI agent goes and does the task, like finding a wrong charge and preparing the refund, and then waits for you to say yes.",
+    "body": [
+      "For most people, AI still means typing a question into a chat box and reading an answer. That is a chatbot. It is useful, but you are still the one who does the work afterwards.",
+      "An AI agent is different. You give it a goal, it plans the steps, it uses tools such as a company's booking system or customer database, and it hands you a finished piece of work to approve. Think of a chatbot as a librarian who tells you which shelf the book is on. An agent is an assistant who brings you the book, opens it to the right page and asks you to sign for it.",
+      "Between early November and mid December 2026, companies in hotels, banking and healthcare put agents like this into real use. In almost every case they kept a human in charge of the final decision, which is the detail worth watching as these tools spread."
+    ],
+    "stats": [],
+    "whyItMatters": "Agents can take over the repetitive parts of many jobs. The question for every business is no longer whether AI can answer, but what it should be allowed to do on its own.",
+    "glossary": [
+      {
+        "term": "AI agent",
+        "def": "Software that plans steps and uses tools to reach a goal, then hands the result to a person."
+      },
+      {
+        "term": "Human in the loop",
+        "def": "A design where AI prepares the work but a person approves the decision."
+      },
+      {
+        "term": "MCP",
+        "def": "Model Context Protocol, an open standard that lets AI assistants connect safely to a company's own data."
+      }
+    ],
+    "sources": [
+      {
+        "title": "FinTech Futures: November 2026 top five AI stories",
+        "url": "https://www.fintechfutures.com/ai-in-fintech/november-2026-top-five-ai-stories-of-the-month"
+      }
+    ],
+    "highlight": {
+      "value": "Talk → Do",
+      "label": "AI agents finish tasks, then a person approves"
+    }
+  },
+  {
+    "id": "p2",
+    "slug": "hotels-talk-to-their-data",
+    "section": "Hospitality",
+    "date": "2026-12-09",
+    "author": "Mateo Anzola",
+    "headline": "Hotels can now just ask their guest data a question",
+    "dek": "dailypoint launched a voice and text AI agent for hotel teams, while Travel Outlook's AI answers the reservations line.",
+    "plain": "Hotel staff used to click through many screens to find the right guests for an offer. Now they can simply ask, and an AI on the phone line can book or cancel rooms on its own.",
+    "body": [
+      "On December 9, the Munich hotel software company dailypoint launched an AI agent with more than 100 functions that hotel marketing and sales teams can use by voice or text, in more than 100 languages. It also released an open source MCP server, so the same guest data can be used inside everyday assistants such as Claude and ChatGPT.",
+      "The practical change is speed. Building a list of guests for a campaign used to mean several screens, filters and exports. Now a marketer can ask for the list in a sentence. Sales teams can check a guest's stay history before a meeting and log the follow up the same way.",
+      "A week earlier, the hotel call center company Travel Outlook upgraded Annette, its AI voice reservations agent built with PolyAI. Annette can look up a booking from the caller's phone number, cancel during the call and email a folio, and it hands complex calls to a human specialist. Travel Outlook reports that one Golden Nugget property booked about 3,000 reservations, worth roughly $600,000, in a single month, and that Peppermill cut contact center call volume by 92%. These are company figures and results vary by hotel.",
+      "The bigger challenge is planning. A December industry roundup citing the EHL Innovation Hub found that 91% of hotel chains use AI, but only 28% have a company wide strategy for it."
+    ],
+    "chartTitle": "Reported results in hotels",
+    "stats": [
+      {
+        "label": "Drop in call volume at Peppermill",
+        "value": 92,
+        "unit": "%"
+      },
+      {
+        "label": "Less time reviewing calls with QA Agents",
+        "value": 50,
+        "unit": "%"
+      },
+      {
+        "label": "Hotel chains using AI",
+        "value": 91,
+        "unit": "%"
+      },
+      {
+        "label": "Hotel chains with a company wide AI plan",
+        "value": 28,
+        "unit": "%"
+      }
+    ],
+    "whyItMatters": "Fewer missed calls means more bookings, and staff get time back for the guests in front of them. Hotels with clean guest data and clear rules for AI will benefit most.",
+    "glossary": [
+      {
+        "term": "CRM",
+        "def": "Customer relationship management, the system that stores guest profiles and history."
+      },
+      {
+        "term": "Folio",
+        "def": "A guest's itemized hotel bill."
+      }
+    ],
+    "sources": [
+      {
+        "title": "dailypoint launches an AI Agent (Hotel Online, Dec 9, 2026)",
+        "url": "https://hotel-online.com/news/dailypoint-launches-an-ai-agent-hotel-teams-can-now-talk-to-their-guest-data"
+      },
+      {
+        "title": "Travel Outlook expands Annette (Hotel Online, Dec 3, 2026)",
+        "url": "https://www.hotel-online.com/news/travel-outlook-expands-annette-the-virtual-hotel-agent-with-advanced-ai-for-hotel-reservations-and-guest-services"
+      },
+      {
+        "title": "Hotels hand AI the check in and keep the welcome (Hospitality Net, Dec 4, 2026)",
+        "url": "https://www.hospitalitynet.org/editorial/4135864/hotels-hand-ai-the-check-in-and-keep-the-welcome-fr"
+      }
+    ]
+  },
+  {
+    "id": "p3",
+    "slug": "ai-gets-a-wallet",
+    "section": "Finance",
+    "date": "2026-11-13",
+    "author": "Mateo Anzola",
+    "headline": "AI gets a wallet, and you still hold the key",
+    "dek": "OpenAI's ChatGPT Wallet lets AI agents pay for things, while Canadian banks put real dollar figures on their AI programs.",
+    "plain": "An AI can now buy something for you, like a flight, but it cannot spend a cent until you approve with your face or fingerprint, and it never sees your real card number.",
+    "body": [
+      "On November 13, OpenAI launched ChatGPT Wallet, built with American Express, Mastercard and Visa. Its AI agents can complete purchases on a user's behalf. Each purchase needs a biometric approval such as Face ID, and a one time token stands in for the real card number, so neither the agent nor the merchant sees it. At launch it is limited to ChatGPT Pro subscribers in the United States.",
+      "Banks are moving too. RBC said AI produced $330 million in enterprise value in fiscal 2026 and that it plans AI agents that offer personal financial advice in 2027. BMO gave its call center staff AI Agent Assist, which matches transactions, finds the right policy and prepares credit card dispute cases. The employee still makes the decision, and BMO is aiming for 20 to 30% faster resolution.",
+      "Regulators are keeping pace. The U.S. Office of the Comptroller of the Currency released a framework that examiners will use to review how banks use AI, and the UK Financial Conduct Authority launched an observatory that tracks AI use across more than 200 firms."
+    ],
+    "chartTitle": "Bank AI by the numbers",
+    "stats": [
+      {
+        "label": "RBC enterprise value from AI, fiscal 2026",
+        "value": 330,
+        "unit": "M"
+      },
+      {
+        "label": "BMO target: faster dispute resolution (upper goal)",
+        "value": 30,
+        "unit": "%"
+      },
+      {
+        "label": "BMO target: refund requests handled automatically",
+        "value": 40,
+        "unit": "%"
+      }
+    ],
+    "whyItMatters": "The shopper at checkout may soon be software acting for a person. That changes how fraud is checked and disputes are settled, and it makes human approval the most important safety feature.",
+    "glossary": [
+      {
+        "term": "Token (payments)",
+        "def": "A stand in number used for one purchase so the real card number stays hidden."
+      },
+      {
+        "term": "Agentic commerce",
+        "def": "Shopping where an AI agent finds and buys things for a person."
+      }
+    ],
+    "sources": [
+      {
+        "title": "OpenAI launches ChatGPT Wallet (Let's Data Science, Nov 13, 2026)",
+        "url": "https://letsdatascience.com/news/openai-launches-chatgpt-wallet-so-dots-agents-can-buy-for-us-9a2606a0"
+      },
+      {
+        "title": "RBC to launch AI agents for personal banking in 2027 (The Logic, Dec 3, 2026)",
+        "url": "https://thelogic.co/briefing/rbc-to-launch-ai-agents-for-personal-banking-in-2027/"
+      },
+      {
+        "title": "BMO launches AI Agent Assist (Unite.AI, Nov 2026)",
+        "url": "https://www.unite.ai/?p=506976"
+      }
+    ]
+  },
+  {
+    "id": "p4",
+    "slug": "hospitals-hand-ai-the-paperwork",
+    "section": "Healthcare",
+    "date": "2026-11-10",
+    "author": "Mateo Anzola",
+    "headline": "Hospitals hand AI the paperwork",
+    "dek": "Google's Gemini for healthcare and League's new agents target insurance forms and patient follow ups, not diagnosis.",
+    "plain": "Insurance approval forms can delay care for days. New AI tools gather the evidence from patient records so a human reviewer can decide faster.",
+    "body": [
+      "Google Cloud released Gemini for healthcare in preview on November 10, with HCA Healthcare, Northwell Health and Highmark Health among the first customers. It reads patient records from Epic and Oracle Health, checks Medicare coverage rules and assembles prior authorization packets against an insurer's policy before they are sent.",
+      "League made two products generally available on November 12: AI Front Door for insurers and AI Care Companion for hospitals. Both answer only from information the customer has approved, block restricted information before it reaches the model, and log every interaction.",
+      "At the RSNA radiology meeting, Rad AI reported that radiologists at LucidHealth spend 19% less time writing reports. Healthcare AI spending reached an estimated $3.7 billion in 2026, up 250% in one year, according to Menlo Ventures."
+    ],
+    "chartTitle": "Healthcare AI signals",
+    "stats": [
+      {
+        "label": "Less time on radiology reports at LucidHealth",
+        "value": 19,
+        "unit": "%"
+      },
+      {
+        "label": "Growth in healthcare AI spending in a year",
+        "value": 250,
+        "unit": "%"
+      }
+    ],
+    "whyItMatters": "The AI is not diagnosing anyone. It clears the desk so doctors, nurses and reviewers can focus on patients, and fewer claims should be rejected for missing paperwork.",
+    "glossary": [
+      {
+        "term": "Prior authorization",
+        "def": "An insurer's approval required before certain treatments are covered."
+      },
+      {
+        "term": "EHR",
+        "def": "Electronic health record, the digital patient chart."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Gemini for healthcare preview (Tech My Money, Nov 11, 2026)",
+        "url": "https://techmymoney.com/2026/11/11/gemini-for-healthcare-preview/"
+      },
+      {
+        "title": "League launches new AI tools (Chief Healthcare Executive, Nov 16, 2026)",
+        "url": "https://www.chiefhealthcareexecutive.com/view/league-launches-ai-tools-for-health-plans-and-providers-citing-built-in-safeguards"
+      },
+      {
+        "title": "HLTH 2026 bonus features (Healthcare IT Today, Nov 17, 2026)",
+        "url": "https://www.healthcareittoday.com/?p=2538050"
+      }
+    ]
+  },
+  {
+    "id": "p5",
+    "slug": "northern-trust-onboarding-agent",
+    "section": "Spotlight",
+    "date": "2026-11-09",
+    "author": "Mateo Anzola",
+    "headline": "How one bank cut a two and a half week job to three days",
+    "dek": "Northern Trust and Microsoft built an AI agent that cleans up new clients' messy financial records, with an analyst approving every result.",
+    "plain": "When a big client joins Northern Trust, years of records arrive in mismatched formats. An AI agent now tidies them up in days instead of weeks, and a person checks the work.",
+    "body": [
+      "When an institution such as a pension fund joins Northern Trust's Front Office Solutions platform, years of transaction history arrive in inconsistent formats. Before any reports can run, that data has to be converted into Northern Trust's standard format. In the firm's own survey, 57% of asset owners called this kind of data consolidation a challenge.",
+      "On November 9, Northern Trust and Microsoft introduced an AI agent, built with Microsoft's forward deployed engineers on Azure, that does the conversion. Analysts review and approve its output, and a governed knowledge layer stores approved decisions so the agent improves over time.",
+      "The reported impact is large: data preparation time fell by 83%, from about two and a half weeks to three days, with a 96.5% first pass quality score before any analyst corrections. Analysts spend their time on exceptions instead of reformatting, and clients see their analytics sooner.",
+      "The risks are worth naming. One misclassified transaction can distort a performance report, and as the agent gets better, reviewers may stop checking carefully. The same pattern could later apply to loan files, insurance claims and hotel group contracts."
+    ],
+    "chartTitle": "Days to prepare a new client's data",
+    "stats": [
+      {
+        "label": "Before the agent",
+        "value": 17.5,
+        "unit": " days"
+      },
+      {
+        "label": "With the agent",
+        "value": 3,
+        "unit": " days"
+      }
+    ],
+    "whyItMatters": "This is what AI at work looks like when it is done carefully: a narrow, painful task, measured results, and a person accountable for every file.",
+    "glossary": [
+      {
+        "term": "Onboarding",
+        "def": "The process of setting up a new client's accounts and data."
+      },
+      {
+        "term": "First pass quality",
+        "def": "How accurate the AI's work is before any human corrections."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Northern Trust leans on Microsoft FDE (Banking Dive, Nov 9, 2026)",
+        "url": "https://www.bankingdive.com/news/northern-trust-leans-microsoft-fde-agentic-buildout/874362/"
+      },
+      {
+        "title": "At Northern Trust, finance experts and Microsoft engineers partner (Microsoft)",
+        "url": "https://news.microsoft.com/source/features/digital-transformation/northern-trust-finance-microsoft-partner-ai/"
+      },
+      {
+        "title": "Northern Trust and Microsoft expanded collaboration (City A.M., Nov 9, 2026)",
+        "url": "https://www.cityam.com/?p=2475567"
+      }
+    ],
+    "highlight": {
+      "value": "83%",
+      "label": "Less time to prepare a new client's data"
+    }
+  }
+]
