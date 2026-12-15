@@ -144,14 +144,18 @@ function guessTopic(t) {
   return "Business";
 }
 async function fetchLive() {
-  const all = (await Promise.all(FEEDS.map(readFeed))).flat().filter(i => i.when > Date.now() - 4 * 86400e3 && i.when < Date.now() + 3600e3);
-  all.sort((a, b) => b.when - a.when);
+  const all = (await Promise.all(FEEDS.map(readFeed))).flat().filter(i => i.when > Date.now() - 3 * 86400e3 && i.when < Date.now() + 3600e3);
+  const junk = /stocks? to buy|should you buy|better buy|buy and hold|millionaire|\$\d|top \d+ (ai )?stocks|price prediction/i;
+  const badSrc = /facebook|youtube|instagram|tiktok|reddit|^x$|twitter|linkedin|motley fool|benzinga|zacks/i;
+  // tech newsrooms first (newest first), then Google News to fill any gaps
+  const rank = i => (i.source && FEEDS.some(f => f[0] === i.source) ? 0 : 1);
+  all.sort((a, b) => rank(a) - rank(b) || b.when - a.when);
   // 4 newest stories, at most one per outlet, no near duplicate headlines
   const picked = [], seenSrc = new Set(), seenWords = [];
   for (const it of all) {
     const words = new Set(it.title.toLowerCase().match(/[a-z0-9]{4,}/g) || []);
     const dup = seenWords.some(w => [...words].filter(x => w.has(x)).length >= 3);
-    if (seenSrc.has(it.source) || dup) continue;
+    if (seenSrc.has(it.source) || dup || junk.test(it.title) || badSrc.test(it.source)) continue;
     picked.push(it); seenSrc.add(it.source); seenWords.push(words);
     if (picked.length === 4) break;
   }
