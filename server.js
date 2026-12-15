@@ -106,9 +106,12 @@ const LIVE_TTL = 2 * 60e3;
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 async function fetchLive() {
   const today = new Date().toISOString().slice(0, 10);
-  const { text, chunks } = await geminiSearch(MODEL, `Today is ${today}. Search the web for the 4 most recent and important news stories about artificial intelligence, published in the last 3 days if possible. Pick 4 different stories (different companies or topics). Prefer original reporting from well known news outlets or official company announcements.
+  const ask = m => geminiSearch(m, `Today is ${today}. Search the web for the 4 most recent and important news stories about artificial intelligence, published in the last 3 days if possible. Pick 4 different stories (different companies or topics). Prefer original reporting from well known news outlets or official company announcements.
 Return JSON only, no other text, in this exact shape:
 {"items":[{"title":"short headline under 12 words","summary":"two plain English sentences anyone can follow, no dashes","source":"publisher name","url":"the article URL","date":"YYYY-MM-DD","topic":"one of: Business, Research, Policy, Products, Health, Money"}]}`);
+  // the lighter model has free search quota; fall back to the main model if it fails
+  let res; try { res = await ask(MODEL_FAST); } catch (e) { res = await ask(MODEL); }
+  const { text, chunks } = res;
   const out = parseJSON(text);
   let items = (out && Array.isArray(out.items) ? out.items : []).slice(0, 4);
   items = items.map(it => {
