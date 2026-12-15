@@ -220,7 +220,7 @@ async function load(){
   $("#belt").innerHTML=items+items;
   route();
 }
-const MENU=[["","Home"],["top","Top stories"],["live","Live news"],["section/Hospitality","Hospitality"],["section/Finance","Finance"],["section/Healthcare","Healthcare"],["section/Spotlight","Spotlight"]];
+const MENU=[["","Home"],["live","Live news"],["top","Top stories"],["section/Hospitality","Hospitality"],["section/Finance","Finance"],["section/Healthcare","Healthcare"],["section/Spotlight","Spotlight"]];
 function navbar(h){
   $("#nav").innerHTML=MENU.map(([k,label])=>{const s=k.startsWith("section/")?k.slice(8):null;
     const dot=s?`<i style="background:${col(s)}"></i>`:k==="live"?`<i style="background:#e5372b"></i>`:"";
@@ -248,14 +248,14 @@ function welcome(){
       <span class="chip" style="--c:var(--red)">Welcome</span>
       <h2>AI news, explained the way a friend would.</h2>
       <p class="dek">Every week there is big news about AI, and most of it is written for engineers. The AI Ledger picks the stories that matter, tells you what changed in plain words, and lets you ask questions about any story.</p>
-      <div class="ctas"><button class="btn dark" onclick="go('top')">See top stories →</button><button class="btn" onclick="go('live')">See live news</button></div>
+      <div class="ctas"><button class="btn dark" onclick="go('live')">See live news →</button><button class="btn" onclick="go('top')">See top stories</button></div>
     </div>
     <div class="secs">${Object.entries(about).map(([s,t])=>`<div style="--c:${col(s)}" onclick="go('section/${s}')"><b>${s}</b><span>${t}</span></div>`).join("")}</div>
   </section>
 
   <div class="row-title"><h3>How to use it</h3><span class="meta">Three steps, no tech background needed</span></div>
   <div class="steps">
-    <div><span class="n">1</span><b>Pick a story</b><p>Start with Top stories for our picks, or Live news for the newest AI headlines from around the web.</p></div>
+    <div><span class="n">1</span><b>Pick a story</b><p>Start with Live news for the newest AI headlines from around the web, or Top stories for our picks.</p></div>
     <div><span class="n">2</span><b>Choose how it's explained</b><p>Every story can be rewritten for you, in the style you want:</p><span class="pill">Like I'm 12</span><span class="pill">For my boss</span><span class="pill">What's the catch?</span></div>
     <div><span class="n">3</span><b>Ask your question</b><p>Type anything, like "Will this affect my job?", and get a short, straight answer about that story.</p></div>
   </div>
