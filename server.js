@@ -88,6 +88,42 @@ async function gemini(model, system, user, json) {
   if (!r.ok) throw new Error((j.error && j.error.message) || `Gemini returned ${r.status}`);
   return ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || "").join("");
 }
+// Gemini with Google Search grounding, used for the Live news page
+async function geminiSearch(model, user) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: user }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.4, maxOutputTokens: 4096 } })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || `Gemini returned ${r.status}`);
+  const c = (j.candidates || [])[0] || {};
+  const text = (c.content?.parts || []).map(p => p.text || "").join("");
+  const chunks = (c.groundingMetadata?.groundingChunks || []).map(x => x.web).filter(Boolean);
+  return { text, chunks };
+}
+let live = null, liveAt = 0, liveBusy = null;
+const LIVE_TTL = 2 * 60e3;
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+async function fetchLive() {
+  const today = new Date().toISOString().slice(0, 10);
+  const { text, chunks } = await geminiSearch(MODEL, `Today is ${today}. Search the web for the 4 most recent and important news stories about artificial intelligence, published in the last 3 days if possible. Pick 4 different stories (different companies or topics). Prefer original reporting from well known news outlets or official company announcements.
+Return JSON only, no other text, in this exact shape:
+{"items":[{"title":"short headline under 12 words","summary":"two plain English sentences anyone can follow, no dashes","source":"publisher name","url":"the article URL","date":"YYYY-MM-DD","topic":"one of: Business, Research, Policy, Products, Health, Money"}]}`);
+  const out = parseJSON(text);
+  let items = (out && Array.isArray(out.items) ? out.items : []).slice(0, 4);
+  items = items.map(it => {
+    let url = String(it.url || "");
+    const h = host(url), src = String(it.source || "").toLowerCase();
+    // only keep links the search actually found; otherwise use the matching search result, or a search for the headline
+    const match = chunks.find(c => (c.title || "").toLowerCase() === h) || chunks.find(c => src && (c.title || "").toLowerCase().includes(src.split(" ")[0]));
+    if (!h || (chunks.length && !chunks.some(c => (c.title || "").toLowerCase() === h))) url = match ? match.uri : `https://www.google.com/search?q=${encodeURIComponent(it.title + " " + (it.source || ""))}&tbm=nws`;
+    return { title: String(it.title || "").slice(0, 160), summary: String(it.summary || "").slice(0, 400), source: String(it.source || h || "News"), url, date: String(it.date || ""), topic: String(it.topic || "Business") };
+  }).filter(it => it.title);
+  if (!items.length) throw new Error("Gemini could not find fresh stories right now. Try again in a minute.");
+  live = { items, fetchedAt: new Date().toISOString() }; liveAt = Date.now();
+  return live;
+}
+
 const STYLE = "You write for The AI Ledger, a newsletter that explains AI news to people with no technical background. Use plain, friendly, accurate language. Never use dashes or hyphens as punctuation. Do not invent facts, numbers, dates or quotes.";
 function postText(p) {
   return `HEADLINE: ${p.headline}\nSUMMARY: ${p.dek}\nIN PLAIN ENGLISH: ${p.plain}\nARTICLE:\n${(p.body || []).join("\n\n")}\nWHY IT MATTERS: ${p.whyItMatters || ""}`;
@@ -101,7 +137,7 @@ async function ai(req, res, raw) {
   try {
     if (b.mode === "explain") {
       const posts = await readPosts(); const p = posts.find(x => x.id === b.id); if (!p) return send(res, 404, { error: "Story not found" });
-      const level = { kid: "a curious 12 year old, using one everyday comparison", manager: "a busy business manager, focusing on cost, risk and what to do next", skeptic: "a skeptical reader, giving the honest limitations and what is still unproven" }[b.level] || "a curious adult with no tech background";
+      const level = { kid: "a curious 12 year old, using one everyday comparison", manager: "a busy business manager, focusing on cost, risk and what to do next", skeptic: "a reader who wants the honest catch: the downsides, what could go wrong, what is still unproven, and the fine print" }[b.level] || "a curious adult with no tech background";
       const text = await gemini(MODEL_FAST, STYLE, `Explain this story for ${level}. Keep it to about 120 words, in 2 short paragraphs. Use only facts from the story.\n\n${postText(p)}`);
       return send(res, 200, { text });
     }
@@ -142,6 +178,14 @@ http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/api/status") {
       const seen = Object.keys(process.env).filter(k => /GEMINI|ADMIN|GITHUB/i.test(k)).map(k => ({ name: JSON.stringify(k), set: !!process.env[k] }));
       return send(res, 200, { ai: !!KEY, storage: GH_TOKEN ? "github" : "local", newsroom: !!ADMIN, env: seen });
+    }
+    if (req.method === "GET" && url.pathname === "/api/live") {
+      if (!KEY) return send(res, 503, { error: "Live news needs the Gemini key, which is not set up yet." });
+      const fresh = url.searchParams.get("fresh") === "1";
+      if (live && !fresh && Date.now() - liveAt < LIVE_TTL) return send(res, 200, { ...live, cached: true });
+      if (fresh) { const why = allow(ipOf(req)); if (why) return live ? send(res, 200, { ...live, cached: true, note: why }) : send(res, 429, { error: why }); }
+      try { if (!liveBusy) liveBusy = fetchLive().finally(() => { liveBusy = null; }); return send(res, 200, await liveBusy); }
+      catch (e) { return live ? send(res, 200, { ...live, cached: true, note: "Showing the last update. " + e.message }) : send(res, 502, { error: e.message }); }
     }
     if (req.method === "POST" && url.pathname === "/api/ai") return ai(req, res, await body(req));
     if (req.method === "POST" && url.pathname === "/api/login") {
