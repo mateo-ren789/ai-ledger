@@ -265,7 +265,7 @@ http.createServer(async (req, res) => {
       const r = await writePosts(posts, `Publish: ${p.headline}`);
       return send(res, r.ok ? 200 : 502, { ...r, id: p.id });
     }
-    if (req.method === "GET") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); return res.end(INDEX); }
+    if (req.method === "GET") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(INDEX); }
     send(res, 404, { error: "Not found" });
   } catch (e) { send(res, 500, { error: e.message }); }
 }).listen(PORT, () => console.log(`The AI Ledger is running on port ${PORT}`));
