@@ -104,25 +104,74 @@ async function geminiSearch(model, user) {
 let live = null, liveAt = 0, liveBusy = null;
 const LIVE_TTL = 2 * 60e3;
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+// Live news: newest AI headlines from public news feeds; Gemini writes the short summaries
+const FEEDS = [
+  ["TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/"],
+  ["The Verge", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"],
+  ["VentureBeat", "https://venturebeat.com/category/ai/feed/"],
+  ["MIT Technology Review", "https://www.technologyreview.com/topic/artificial-intelligence/feed"],
+  ["Google News", "https://news.google.com/rss/search?q=%22artificial+intelligence%22+when:2d&hl=en-US&gl=US&ceid=US:en"]
+];
+const decode = t => String(t || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ")
+  .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&#8217;|&rsquo;/g, "'")
+  .replace(/&#8216;|&lsquo;/g, "'").replace(/&#822[01];|&[lr]dquo;/g, '"').replace(/&#8211;|&#8212;|&[mn]dash;/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&#\d+;/g, "").replace(/<[^>]+>/g, " ").replace(/\s+([,.])/g, "$1").replace(/\s+/g, " ").trim();
+const tag = (x, n) => { const m = x.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`, "i")); return m ? m[1] : ""; };
+async function readFeed([name, url]) {
+  try {
+    const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (The AI Ledger news reader)" }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return [];
+    const xml = await r.text();
+    const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+    return blocks.slice(0, 15).map(x => {
+      let link = decode(tag(x, "link"));
+      if (!link) { const m = x.match(/<link[^>]*href="([^"]+)"/i); link = m ? m[1] : ""; }
+      let title = decode(tag(x, "title")), source = name;
+      if (name === "Google News") { const s = decode(tag(x, "source")); if (s) { source = s; title = title.replace(new RegExp("\\s+-\\s+" + s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), ""); } }
+      const desc = name === "Google News" ? "" : decode(tag(x, "description") || tag(x, "summary") || tag(x, "content")).slice(0, 700);
+      const when = Date.parse(decode(tag(x, "pubDate") || tag(x, "published") || tag(x, "updated") || tag(x, "dc:date"))) || 0;
+      return { title, link, source, desc, when };
+    }).filter(i => i.title && /^https?:/.test(i.link));
+  } catch (e) { return []; }
+}
+const TOPICS = ["Business", "Research", "Policy", "Products", "Health", "Money"];
+function guessTopic(t) {
+  t = t.toLowerCase();
+  if (/law|rule|regulat|congress|senate|eu |government|court|lawsuit|ban|policy/.test(t)) return "Policy";
+  if (/health|hospital|doctor|medical|patient|drug/.test(t)) return "Health";
+  if (/fund|raise|valuation|stock|invest|revenue|billion|ipo|bank|earnings/.test(t)) return "Money";
+  if (/research|study|paper|scientist|benchmark/.test(t)) return "Research";
+  if (/launch|release|app|model|feature|update|device|chip/.test(t)) return "Products";
+  return "Business";
+}
 async function fetchLive() {
-  const today = new Date().toISOString().slice(0, 10);
-  const ask = m => geminiSearch(m, `Today is ${today}. Search the web for the 4 most recent and important news stories about artificial intelligence, published in the last 3 days if possible. Pick 4 different stories (different companies or topics). Prefer original reporting from well known news outlets or official company announcements.
-Return JSON only, no other text, in this exact shape:
-{"items":[{"title":"short headline under 12 words","summary":"two plain English sentences anyone can follow, no dashes","source":"publisher name","url":"the article URL","date":"YYYY-MM-DD","topic":"one of: Business, Research, Policy, Products, Health, Money"}]}`);
-  // the lighter model has free search quota; fall back to the main model if it fails
-  let res; try { res = await ask(MODEL_FAST); } catch (e) { res = await ask(MODEL); }
-  const { text, chunks } = res;
-  const out = parseJSON(text);
-  let items = (out && Array.isArray(out.items) ? out.items : []).slice(0, 4);
-  items = items.map(it => {
-    let url = String(it.url || "");
-    const h = host(url), src = String(it.source || "").toLowerCase();
-    // only keep links the search actually found; otherwise use the matching search result, or a search for the headline
-    const match = chunks.find(c => (c.title || "").toLowerCase() === h) || chunks.find(c => src && (c.title || "").toLowerCase().includes(src.split(" ")[0]));
-    if (!h || (chunks.length && !chunks.some(c => (c.title || "").toLowerCase() === h))) url = match ? match.uri : `https://www.google.com/search?q=${encodeURIComponent(it.title + " " + (it.source || ""))}&tbm=nws`;
-    return { title: String(it.title || "").slice(0, 160), summary: String(it.summary || "").slice(0, 400), source: String(it.source || h || "News"), url, date: String(it.date || ""), topic: String(it.topic || "Business") };
-  }).filter(it => it.title);
-  if (!items.length) throw new Error("Gemini could not find fresh stories right now. Try again in a minute.");
+  const all = (await Promise.all(FEEDS.map(readFeed))).flat().filter(i => i.when > Date.now() - 4 * 86400e3 && i.when < Date.now() + 3600e3);
+  all.sort((a, b) => b.when - a.when);
+  // 4 newest stories, at most one per outlet, no near duplicate headlines
+  const picked = [], seenSrc = new Set(), seenWords = [];
+  for (const it of all) {
+    const words = new Set(it.title.toLowerCase().match(/[a-z0-9]{4,}/g) || []);
+    const dup = seenWords.some(w => [...words].filter(x => w.has(x)).length >= 3);
+    if (seenSrc.has(it.source) || dup) continue;
+    picked.push(it); seenSrc.add(it.source); seenWords.push(words);
+    if (picked.length === 4) break;
+  }
+  if (!picked.length) throw new Error("The news feeds did not answer. Try again in a minute.");
+  let ai = null;
+  if (KEY) {
+    try {
+      const list = picked.map((p, i) => `${i + 1}. HEADLINE: ${p.title}\nSOURCE: ${p.source}\nEXCERPT: ${p.desc || "(no excerpt, use only the headline)"}`).join("\n\n");
+      ai = parseJSON(await gemini(MODEL_FAST, STYLE, `For each news item below, write a summary of two short plain English sentences that anyone can follow, using ONLY the headline and excerpt given (if there is no excerpt, describe only what the headline says). Also write a clearer title under 12 words that keeps the meaning, and pick one topic from: ${TOPICS.join(", ")}.
+Return JSON only: {"items":[{"title":"","summary":"","topic":""}]} in the same order.
+
+${list}`, true));
+    } catch (e) { console.error("Live summaries failed", e.message); }
+  }
+  const items = picked.map((p, i) => {
+    const g = (ai && ai.items && ai.items[i]) || {};
+    const fallback = p.desc ? p.desc.split(/(?<=[.!?])\s/).slice(0, 2).join(" ").slice(0, 260) : "";
+    return { title: String(g.title || p.title).slice(0, 160), summary: String(g.summary || fallback).slice(0, 400), source: p.source, url: p.link,
+      date: new Date(p.when).toISOString().slice(0, 10), topic: TOPICS.includes(g.topic) ? g.topic : guessTopic(p.title + " " + p.desc) };
+  });
   live = { items, fetchedAt: new Date().toISOString() }; liveAt = Date.now();
   return live;
 }
@@ -183,7 +232,6 @@ http.createServer(async (req, res) => {
       return send(res, 200, { ai: !!KEY, storage: GH_TOKEN ? "github" : "local", newsroom: !!ADMIN, env: seen });
     }
     if (req.method === "GET" && url.pathname === "/api/live") {
-      if (!KEY) return send(res, 503, { error: "Live news needs the Gemini key, which is not set up yet." });
       const fresh = url.searchParams.get("fresh") === "1";
       if (live && !fresh && Date.now() - liveAt < LIVE_TTL) return send(res, 200, { ...live, cached: true });
       if (fresh) { const why = allow(ipOf(req)); if (why) return live ? send(res, 200, { ...live, cached: true, note: why }) : send(res, 429, { error: why }); }
